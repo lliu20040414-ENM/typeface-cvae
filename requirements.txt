@@ -1,0 +1,7 @@
+torch
+numpy<2
+pillow
+fonttools
+scipy
+matplotlib
+pandas
