@@ -190,7 +190,7 @@ GF_RAW = "https://raw.githubusercontent.com/google/fonts/main/"
 
 
 def http_get(url, retries=3, timeout=60):
-    """Download a URL (with retries). A generic User-Agent; no personal data is sent."""
+    """Download a URL (with retries)."""
     for attempt in range(retries):
         try:
             req = urllib.request.Request(url, headers={"User-Agent": "font-cvae-course-project"})

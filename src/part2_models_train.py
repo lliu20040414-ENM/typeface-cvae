@@ -27,8 +27,7 @@
 # Why the LayerNorm? It was added after a failed first attempt: without it, ‖s‖ grew to ≈250
 # during training while the target one-hot has norm 1, and the decoder learned to ignore the
 # target letter entirely (it output the same "average glyph" for every letter). LayerNorm
-# fixes the scale of s (‖s‖ ≈ 16) so the letter identity can compete. This is a good example
-# of a scaling issue that the loss function alone does not reveal.
+# fixes the scale of s (‖s‖ ≈ 16) so the letter identity can compete.
 #
 # Telling the encoder the reference's letter identity lets it separate "this is what an R
 # looks like" (content) from "this is how *this font* draws an R" (style). Mean pooling makes
@@ -139,11 +138,11 @@ class DeterministicModel(nn.Module):
 # | | standard normal N(0, I) (**chosen**) | learned conditional prior p(z\|s,c) |
 # |---|---|---|
 # | + | simplest; KL has one closed form; β and "posterior collapse" have a clean meaning (KL to a fixed target); test-time sampling is trivial | can express that uncertainty depends on the condition (k = 1 → broad, k = 8 → narrow); smaller train/test mismatch |
-# | − | assumes the residual variation z is independent of (s, c); prior "holes" possible when β is small | an extra network; prior and posterior can co-adapt (KL becomes hard to interpret); more to explain and tune |
+# | − | assumes the residual variation z is independent of (s, c); prior "holes" possible when β is small | an extra network; prior and posterior can co-adapt (KL becomes hard to interpret); more to tune |
 #
 # Since the decoder *already receives s and c directly*, z only has to model residual variation,
 # so the independence assumption is reasonable, and a fixed prior keeps the β ablation
-# interpretable. The conditional prior is noted as an extension in the failure analysis.
+# interpretable. A learned conditional prior is a possible extension.
 #
 # **Reparameterisation trick.** Sampling z ~ N(μ, σ²) is not differentiable w.r.t. μ, σ.
 # Writing z = μ + σ ⊙ ε with ε ~ N(0, I) moves the randomness into ε, so ∂z/∂μ = 1 and

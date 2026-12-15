@@ -386,8 +386,8 @@ for f in [fig_loss_curves, fig_side_by_side, fig_alphabet, fig_vs_k, fig_vs_beta
 # ## 14. Failure analysis
 #
 # Each potential failure is paired with (i) a measurement in this notebook and (ii) the
-# mathematical / architectural reason it can happen. **Read the numbers below before writing
-# conclusions** — the explanations are hypotheses to be confirmed or rejected by the data.
+# mathematical / architectural reason it can happen. The mechanisms are hypotheses; the
+# tables below check them against the measured results.
 #
 # | failure | how we measure it | likely mechanism |
 # |---|---|---|
@@ -401,7 +401,7 @@ for f in [fig_loss_curves, fig_side_by_side, fig_alphabet, fig_vs_k, fig_vs_beta
 # | Decoder ignores z | latent usage gap ≈ 0; div ≈ 0 | same as above; a powerful decoder + informative condition |
 # | Det beats CVAE | Table 1/2 | at test time the CVAE must decode z it was not trained on (posterior ≠ prior); the deterministic model optimises test-time prediction directly |
 # | Samples are the *wrong letter* | sample char. acc ≪ z=0 char. acc; Fig. 3/4 sample columns | the posterior sees x, so z can also encode *content* (which letter), not only style residual; prior samples then carry random "letter" information that competes with c. Larger β limits this |
-| Diversity = artifacts | edge fraction ≈ 1, sample char. acc ↓ | sampling z from regions of the prior the posterior never covered ("prior holes") produces noisy/jittery strokes |
+# | Diversity = artifacts | edge fraction ≈ 1, sample char. acc ↓ | sampling z from regions of the prior the posterior never covered ("prior holes") produces noisy/jittery strokes |
 
 # %%
 def table_by(col, k=4, labels=("Det", MAIN_CVAE)):
@@ -453,7 +453,7 @@ fig_per_letter()
 
 
 def print_findings():
-    """Data-driven summary statements. Every number is computed; nothing is assumed."""
+    """Summary of the main comparison, the β sweep and the k sweep (k = 4 unless stated)."""
     rl = per_run(ALL[ALL.k == 4], "random")
     m = rl.groupby("label").mean(numeric_only=True)
     det = m.loc["Det"]
