@@ -30,26 +30,51 @@ The notebook and the `src/` files contain the same code: `src/` is the notebook 
 
 ### Google Colab (recommended)
 
-1. Open `notebooks/FontCVAE_Colab.ipynb` in [Google Colab](https://colab.research.google.com/) (File → Upload notebook, or open it from GitHub).
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/lliu20040414-ENM/typeface-cvae/blob/main/notebooks/FontCVAE_Colab.ipynb)
+
+1. Click **Open in Colab** above (or open `notebooks/FontCVAE_Colab.ipynb` from GitHub in [Google Colab](https://colab.research.google.com/)).
 2. Runtime → Change runtime type → **T4 GPU**.
-3. Leave `PRESET = "debug"` and choose Runtime → Run all. Approve the Google Drive mount when asked. The debug preset (about 50 fonts, 8 epochs, 2 seeds) checks that every stage works in a few minutes.
+3. Leave `PRESET = "debug"` (first code cell, section 1) and choose Runtime → Run all. Approve the Google Drive mount when asked. The debug preset (about 50 fonts, 8 epochs, 2 seeds) checks that every stage works in a few minutes. Its numbers are only a smoke test, not the paper's results.
 4. Set `PRESET = "full"` and run all again to reproduce the paper: 422 fonts, 4 models × 5 seeds = 20 runs of 50 epochs, about 131 minutes of training on a T4.
 
 The notebook downloads the fonts from the public [Google Fonts repository](https://github.com/google/fonts) itself, so no separate dataset download is needed. Outputs are written to `MyDrive/font_cvae/<preset>/` on Google Drive: `figures/`, `results/table*.csv` and `runs/<run>/` (config, training history and checkpoints). If Colab disconnects, run all again: finished runs and evaluations are skipped.
 
 ### Locally
 
-Clone the repository:
+Requires Python 3.9 or newer. A GPU is optional: the debug preset also runs on a CPU or an Apple-silicon Mac.
 
-```git clone https://github.com/lliu20040414-ENM/typeface-cvae.git```
+```bash
+git clone https://github.com/lliu20040414-ENM/typeface-cvae.git
+cd typeface-cvae
+pip install -r requirements.txt
+```
 
-Install the dependencies:
+Run the whole pipeline as one script (use `FONTCVAE_PRESET=full` for the full experiment):
 
-```pip install -r requirements.txt```
+```bash
+cat src/part*.py > fontcvae_all.py
+FONTCVAE_PRESET=debug MPLBACKEND=Agg python fontcvae_all.py
+```
 
-Run the whole pipeline as a script (use `FONTCVAE_PRESET=full` for the full experiment):
+Outputs are written to `font_cvae_work/<preset>/` inside the repository folder (same layout as on Drive). Set `FONTCVAE_ROOT=/some/path` to put them elsewhere. The debug preset takes about 11 minutes on an Apple-silicon laptop and produces every figure and table. When run as a script, matplotlib prints "FigureCanvasAgg is non-interactive" warnings; these are harmless (the figures are still saved).
 
-```cat src/part*.py > fontcvae_all.py && FONTCVAE_PRESET=debug MPLBACKEND=Agg python fontcvae_all.py```
+### Where each figure and table of the paper comes from
+
+| Paper | Notebook section | Output file (in `figures/` or `results/`) |
+|---|---|---|
+| Figure 1 | §3 | `fig01_dataset_examples.png` |
+| Figure 2 | §3 | `fig01b_data_quality.png` |
+| Table I | §12 | `table1_main_k4.csv`, significance in `table2_significance_k4.csv` |
+| Figure 3 | §13 | `fig03_side_by_side.png` |
+| Table II | §14 | printed by `print_findings()` ("MSE by k"); same data as `fig05_vs_k.png` |
+| Figure 4 | §13 | `fig05_vs_k.png` |
+| Table III | §14 | `table7_reference_structure.csv` |
+| Table IV | §12 | `table4_latent_diversity.csv` |
+| Figure 5 | §13 | `fig06_vs_beta.png` |
+| Figure 6 | §13 | `fig08_diversity.png` |
+| Figure 7 | §13 | `fig10_failure_cases.png` |
+
+The notebook also saves extra figures and tables that are not in the paper (loss curves, KL per latent dimension, per-category and per-letter breakdowns).
 
 ## Main results (k = 4 references, 43 unseen test fonts, mean ± std over 5 seeds)
 

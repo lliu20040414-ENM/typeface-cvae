@@ -3,6 +3,6 @@ __pycache__/
 .ipynb_checkpoints/
 .DS_Store
 fontcvae_all.py
-font_cvae_data/
+font_cvae_work/
 runs/
 results/
